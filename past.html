@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Campus Compass — Amrita Vishwa Vidyapeetham</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#f5f8ff;
+  --bg2:#eaf0ff;
+  --white:#ffffff;
+  --blue:#1a56db;
+  --blue2:#1e429f;
+  --blue3:#3f83f8;
+  --blue-light:#ebf5ff;
+  --blue-mid:#dbeafe;
+  --text:#0d1b3e;
+  --text2:#374151;
+  --muted:#6b7280;
+  --dim:#9ca3af;
+  --border:#e2eaff;
+  --border2:#c7d7f9;
+  --red:#e02424;
+  --green:#057a55;
+  --gold:#d97706;
+  --purple:#7e3af2;
+  --shadow:0 1px 4px rgba(26,86,219,.07),0 4px 16px rgba(26,86,219,.07);
+  --shadow-md:0 4px 24px rgba(26,86,219,.12);
+  --shadow-lg:0 12px 48px rgba(26,86,219,.18);
+  --r:14px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--white);color:var(--text);overflow-x:hidden;cursor:none;}
+
+/* Cursor */
+.cur-dot{width:8px;height:8px;background:var(--blue);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+.cur-ring{width:32px;height:32px;border:2px solid rgba(26,86,219,.4);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .16s ease;}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--blue3);border-radius:3px;}
+
+.page{display:none;min-height:100vh;}
+.page.active{display:block;}
+
+/* ===== NAV ===== */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  height:64px;padding:0 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 1px 12px rgba(26,86,219,.06);
+}
+.nav-logo{display:flex;align-items:center;gap:.65rem;cursor:pointer;}
+.nav-logo-icon{width:36px;height:36px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 4px 12px rgba(26,86,219,.3);}
+.nav-logo-text .name{font-family:'Sora',sans-serif;font-weight:800;font-size:.95rem;color:var(--text);}
+.nav-logo-text .sub{font-size:.6rem;color:var(--muted);letter-spacing:.04em;}
+.nav-links{display:flex;gap:.1rem;}
+.nav-link{background:none;border:none;color:var(--muted);font-size:.8rem;font-weight:600;padding:.42rem .85rem;border-radius:8px;cursor:pointer;transition:all .18s;font-family:'Plus Jakarta Sans',sans-serif;}
+.nav-link:hover,.nav-link.active{color:var(--blue);background:var(--blue-light);}
+.btn-nav{background:var(--blue);color:#fff;border:none;border-radius:9px;padding:.46rem 1.2rem;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .22s;box-shadow:0 4px 12px rgba(26,86,219,.3);font-family:'Plus Jakarta Sans',sans-serif;}
+.btn-nav:hover{background:var(--blue2);transform:translateY(-1px);box-shadow:0 8px 20px rgba(26,86,219,.4);}
+
+/* ===== TICKER ===== */
+.ticker{position:fixed;top:64px;left:0;right:0;z-index:499;background:var(--blue);padding:.38rem 0;overflow:hidden;}
+.ticker-inner{display:flex;gap:5rem;animation:tick 35s linear infinite;width:max-content;}
+.ticker-item{white-space:nowrap;font-size:.68rem;font-weight:600;color:#fff;letter-spacing:.04em;}
+.ticker-item::before{content:'● ';}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ===== HERO ===== */
+.hero-page{min-height:100vh;background:var(--white);padding-top:102px;position:relative;overflow:hidden;}
+.hero-bg-blob{position:absolute;top:-200px;right:-200px;width:700px;height:700px;background:radial-gradient(circle,rgba(59,130,246,.07),transparent 70%);border-radius:50%;pointer-events:none;}
+.hero-bg-blob2{position:absolute;bottom:-100px;left:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(26,86,219,.05),transparent 70%);border-radius:50%;pointer-events:none;}
+/* Blue accent stripe top */
+.hero-page::before{content:'';position:absolute;top:102px;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--blue3),rgba(26,86,219,.2));z-index:3;}
+
+.hero-inner{max-width:1180px;margin:0 auto;padding:5rem 2.5rem 4rem;position:relative;z-index:2;}
+
+/* hero left — centered since no right card */
+.hero-tag{display:inline-flex;align-items:center;gap:.4rem;background:var(--blue-light);border:1px solid rgba(26,86,219,.2);border-radius:50px;padding:.3rem .9rem;font-size:.68rem;font-weight:700;color:var(--blue);letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.2rem;animation:fadeup .6s ease both;}
+.hero-h1{font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(2.6rem,4.5vw,4rem);line-height:1.1;letter-spacing:-.03em;margin-bottom:1.1rem;animation:fadeup .6s .08s ease both;color:var(--text);}
+.hero-h1 .blue{color:var(--blue);}
+.hero-p{color:var(--muted);font-size:1rem;line-height:1.8;margin-bottom:2rem;animation:fadeup .6s .16s ease both;max-width:560px;}
+.hero-btns{display:flex;gap:.85rem;flex-wrap:wrap;animation:fadeup .6s .24s ease both;}
+.btn-primary{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:.8rem 2rem;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .25s;display:inline-flex;align-items:center;gap:.45rem;box-shadow:0 4px 16px rgba(26,86,219,.3);}
+.btn-primary:hover{background:var(--blue2);transform:translateY(-2px);box-shadow:0 10px 28px rgba(26,86,219,.4);}
+.btn-ghost{background:var(--white);border:1.5px solid var(--border2);color:var(--text2);border-radius:10px;padding:.8rem 2rem;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .25s;display:inline-flex;align-items:center;gap:.45rem;}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light);}
+.hero-stats{display:flex;gap:2.5rem;margin-top:2.5rem;padding-top:2rem;border-top:1.5px solid var(--border);animation:fadeup .6s .32s ease both;flex-wrap:wrap;}
+.hstat-n{font-family:'Sora',sans-serif;font-size:2rem;font-weight:800;color:var(--blue);}
+.hstat-l{font-size:.7rem;color:var(--muted);margin-top:.08rem;font-weight:500;}
+
+/* hero decorative blue blocks */
+.hero-deco{position:absolute;right:2.5rem;top:5rem;display:flex;flex-direction:column;gap:1rem;animation:fadeup .8s .3s ease both;z-index:2;}
+.deco-card{background:var(--blue-light);border:1.5px solid var(--border2);border-radius:16px;padding:1.4rem 1.8rem;min-width:200px;}
+.deco-card.accent{background:var(--blue);border-color:var(--blue);}
+.deco-card.accent .dc-num{color:#fff;}
+.deco-card.accent .dc-lbl{color:rgba(255,255,255,.7);}
+.dc-num{font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;color:var(--blue);}
+.dc-lbl{font-size:.72rem;color:var(--muted);margin-top:.15rem;font-weight:500;}
+
+@keyframes fadeup{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+/* ===== SECTION BASE ===== */
+.section{padding:5.5rem 2.5rem;}
+.section-alt{background:var(--bg);}
+.sec-inner{max-width:1180px;margin:0 auto;}
+.s-head{text-align:center;margin-bottom:3rem;}
+.s-tag{display:inline-flex;align-items:center;gap:.35rem;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:.65rem;}
+.s-title{font-family:'Sora',sans-serif;font-size:clamp(1.6rem,2.8vw,2.3rem);font-weight:800;letter-spacing:-.025em;margin-bottom:.65rem;color:var(--text);}
+.s-desc{color:var(--muted);font-size:.92rem;max-width:520px;margin:0 auto;line-height:1.75;}
+.divider{height:1px;background:var(--border);}
+.sub-title{font-family:'Sora',sans-serif;font-size:1rem;font-weight:800;margin-bottom:1rem;margin-top:2.5rem;color:var(--text);}
+
+/* ===== REVEAL ===== */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .5s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-l{opacity:0;transform:translateX(-24px);transition:opacity .5s ease,transform .5s ease;}
+.reveal-l.visible{opacity:1;transform:translateX(0);}
+.reveal-r{opacity:0;transform:translateX(24px);transition:opacity .5s ease,transform .5s ease;}
+.reveal-r.visible{opacity:1;transform:translateX(0);}
+.stagger>*:nth-child(1){transition-delay:.04s;}
+.stagger>*:nth-child(2){transition-delay:.09s;}
+.stagger>*:nth-child(3){transition-delay:.14s;}
+.stagger>*:nth-child(4){transition-delay:.19s;}
+.stagger>*:nth-child(5){transition-delay:.24s;}
+.stagger>*:nth-child(6){transition-delay:.29s;}
+.stagger>*:nth-child(7){transition-delay:.34s;}
+.stagger>*:nth-child(8){transition-delay:.39s;}
+
+/* ===== FLIP CARDS ===== */
+.flip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;}
+.flip-card{height:240px;perspective:1000px;cursor:pointer;}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d;}
+.flip-card:hover .flip-inner{transform:rotateY(180deg);}
+.flip-front,.flip-back{position:absolute;inset:0;border-radius:var(--r);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center;}
+.flip-front{background:var(--white);border:1.5px solid var(--border);box-shadow:var(--shadow);}
+.flip-back{background:linear-gradient(135deg,var(--blue),var(--blue2));transform:rotateY(180deg);}
+.flip-icon{font-size:2.2rem;margin-bottom:.65rem;}
+.flip-title{font-family:'Sora',sans-serif;font-weight:800;font-size:.9rem;margin-bottom:.3rem;color:var(--text);}
+.flip-desc{color:var(--muted);font-size:.75rem;line-height:1.55;}
+.flip-back-title{font-family:'Sora',sans-serif;font-weight:800;font-size:.95rem;color:#fff;margin-bottom:.4rem;}
+.flip-back-text{color:rgba(255,255,255,.85);font-size:.77rem;line-height:1.55;}
+
+/* ===== CAMPUS IMAGES ===== */
+.campus-strip{padding:4rem 2.5rem;background:var(--white);}
+.campus-strip-inner{max-width:1180px;margin:0 auto;}
+.campus-img{border-radius:14px;overflow:hidden;position:relative;cursor:pointer;}
+.campus-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s;}
+.campus-img:hover img{transform:scale(1.06);}
+.ci-label{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(13,27,62,.7),transparent);padding:.75rem;color:#fff;font-size:.69rem;font-weight:600;}
+
+/* ===== AMMA SECTION ===== */
+.amma-section{padding:5.5rem 2.5rem;background:var(--bg);}
+.amma-inner{max-width:1180px;margin:0 auto;}
+
+/* Amma text — full width since no photo */
+.amma-text .s-tag{margin-bottom:.65rem;}
+.amma-text h2{font-family:'Sora',sans-serif;font-size:clamp(1.7rem,2.8vw,2.2rem);font-weight:800;letter-spacing:-.025em;line-height:1.15;margin-bottom:.95rem;color:var(--text);}
+.amma-text p{color:var(--muted);font-size:.92rem;line-height:1.85;margin-bottom:.85rem;}
+.amma-main-quote{background:var(--white);border:1.5px solid var(--border2);border-left:4px solid var(--blue);border-radius:0 14px 14px 0;padding:1.4rem 1.8rem;margin:1.5rem 0;box-shadow:var(--shadow);}
+.amma-main-quote p{font-style:italic;color:var(--blue2);font-size:1rem;line-height:1.75;margin:0;font-weight:600;}
+.amma-main-quote cite{font-size:.72rem;color:var(--muted);font-style:normal;margin-top:.5rem;display:block;}
+.amma-vals{display:grid;grid-template-columns:repeat(6,1fr);gap:.6rem;margin-top:1.5rem;}
+.av{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:.85rem .95rem;display:flex;flex-direction:column;align-items:center;gap:.4rem;box-shadow:var(--shadow);text-align:center;}
+.av-i{font-size:1.2rem;}
+.av-t{font-size:.72rem;font-weight:700;color:var(--text2);}
+
+/* ===== FEATURE CARDS ===== */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;}
+.feat-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:1.6rem;transition:all .28s;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--blue3));transform:scaleX(0);transition:transform .28s;transform-origin:left;}
+.feat-card:hover::before{transform:scaleX(1);}
+.feat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:rgba(26,86,219,.2);}
+.feat-em{font-size:1.8rem;margin-bottom:.65rem;display:block;}
+.feat-t{font-family:'Sora',sans-serif;font-weight:700;font-size:.88rem;margin-bottom:.32rem;color:var(--text);}
+.feat-d{color:var(--muted);font-size:.78rem;line-height:1.6;}
+
+/* ===== BRANCH CARDS ===== */
+.branch-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.branch-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:1.5rem;transition:all .28s;box-shadow:var(--shadow);}
+.branch-card:hover{border-color:rgba(26,86,219,.3);transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.branch-name{font-family:'Sora',sans-serif;font-weight:700;color:var(--blue);margin-bottom:.38rem;font-size:.92rem;}
+.branch-desc{color:var(--muted);font-size:.8rem;line-height:1.6;margin-bottom:.85rem;}
+.pills{display:flex;flex-wrap:wrap;gap:.3rem;}
+.pill{background:var(--blue-light);border:1px solid rgba(26,86,219,.18);color:var(--blue);border-radius:20px;padding:.18rem .6rem;font-size:.64rem;font-weight:600;}
+
+/* ===== ACCORDION ===== */
+.accordion{border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+.acc-item{border-bottom:1px solid var(--border);background:var(--white);}
+.acc-item:last-child{border-bottom:none;}
+.acc-header{padding:1.1rem 1.4rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;font-size:.84rem;transition:background .2s;user-select:none;color:var(--text);}
+.acc-header:hover{background:var(--blue-light);color:var(--blue);}
+.acc-header .chev{font-size:.68rem;color:var(--dim);transition:transform .3s;}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .4s ease;}
+.acc-body-inner{padding:0 1.4rem 1.3rem;color:var(--muted);font-size:.82rem;line-height:1.75;}
+.acc-body-inner ul{padding-left:1.1rem;margin-top:.4rem;}
+.acc-body-inner li{margin-bottom:.28rem;}
+.acc-item.open .chev{transform:rotate(180deg);}
+.acc-item.open .acc-header{color:var(--blue);background:var(--blue-light);}
+
+/* ===== NOTICE ===== */
+.notice{background:rgba(26,86,219,.06);border:1.5px solid rgba(26,86,219,.18);border-radius:var(--r);padding:1.1rem 1.5rem;display:flex;gap:.75rem;align-items:flex-start;margin-bottom:1.75rem;}
+.notice .nt{font-weight:700;color:var(--blue);margin-bottom:.2rem;font-size:.84rem;}
+.notice p{color:var(--muted);font-size:.79rem;line-height:1.6;}
+
+/* ===== ATT GRID ===== */
+.att-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.att-item{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:1.2rem;box-shadow:var(--shadow);}
+.att-title{font-weight:700;font-size:.82rem;margin-bottom:.22rem;color:var(--text);}
+.att-desc{color:var(--muted);font-size:.76rem;line-height:1.5;}
+
+.cgpa-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.4rem;}
+.cgpa-box{background:rgba(26,86,219,.06);border:1.5px solid rgba(26,86,219,.18);border-radius:var(--r);padding:1.2rem;text-align:center;}
+.cgpa-num{font-family:'Sora',sans-serif;font-size:1.55rem;font-weight:800;color:var(--blue);}
+.cgpa-txt{color:var(--muted);font-size:.73rem;line-height:1.5;margin-top:.25rem;}
+
+/* ===== CLUBS ===== */
+.club-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.club-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:1.4rem;transition:all .28s;box-shadow:var(--shadow);}
+.club-card:hover{border-color:rgba(26,86,219,.25);transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.ctbadge{display:inline-block;padding:.14rem .55rem;border-radius:20px;font-size:.62rem;font-weight:700;margin-bottom:.58rem;text-transform:uppercase;letter-spacing:.05em;}
+.ctbadge.tech{background:rgba(26,86,219,.1);color:var(--blue);}
+.ctbadge.cultural{background:rgba(126,58,242,.1);color:var(--purple);}
+.ctbadge.sports{background:rgba(5,122,85,.1);color:var(--green);}
+.ctbadge.social{background:rgba(217,119,6,.1);color:var(--gold);}
+.club-name{font-family:'Sora',sans-serif;font-weight:700;font-size:.92rem;margin-bottom:.35rem;color:var(--text);}
+.club-desc{color:var(--muted);font-size:.77rem;line-height:1.6;}
+
+/* Featured club */
+.featured-club{background:linear-gradient(135deg,var(--blue-light),var(--bg2));border:1.5px solid rgba(26,86,219,.22);border-radius:18px;padding:2rem;margin-bottom:2.2rem;display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center;box-shadow:0 4px 24px rgba(26,86,219,.1);}
+.feat-pill{display:inline-flex;align-items:center;gap:.35rem;background:var(--blue);color:#fff;border-radius:20px;padding:.25rem .8rem;font-size:.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.65rem;}
+.feat-title-big{font-family:'Sora',sans-serif;font-size:1.45rem;font-weight:800;margin-bottom:.42rem;color:var(--text);}
+.feat-desc-c{color:var(--muted);font-size:.84rem;line-height:1.7;margin-bottom:1.1rem;}
+.feat-stats-row{display:flex;gap:2rem;}
+.fs-n{font-family:'Sora',sans-serif;font-size:1.3rem;font-weight:800;color:var(--blue);}
+.fs-l{font-size:.67rem;color:var(--muted);}
+.feat-icon-box{width:100px;height:100px;border-radius:16px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:3rem;border:1.5px solid rgba(26,86,219,.18);}
+
+/* Steps */
+.steps{display:flex;flex-direction:column;gap:.75rem;}
+.step{display:flex;gap:.95rem;align-items:flex-start;background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:1.1rem;transition:all .25s;box-shadow:var(--shadow);}
+.step:hover{border-color:rgba(26,86,219,.22);background:var(--blue-light);}
+.step-n{width:30px;height:30px;background:var(--blue);color:#fff;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem;}
+.step-title{font-weight:700;font-size:.83rem;margin-bottom:.16rem;color:var(--text);}
+.step-desc{color:var(--muted);font-size:.76rem;line-height:1.5;}
+
+/* Quiz */
+.quiz-box{background:var(--white);border:1.5px solid rgba(26,86,219,.18);border-radius:18px;padding:1.75rem;box-shadow:var(--shadow-md);}
+.quiz-q{font-family:'Sora',sans-serif;font-weight:800;font-size:.92rem;margin-bottom:.9rem;color:var(--text);}
+.quiz-opts{display:flex;flex-direction:column;gap:.45rem;}
+.quiz-opt{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:.72rem 1rem;cursor:pointer;font-size:.8rem;font-weight:500;transition:all .2s;color:var(--text);}
+.quiz-opt:hover{border-color:var(--blue);background:var(--blue-light);color:var(--blue);}
+.quiz-opt.selected{border-color:var(--blue);background:var(--blue);color:#fff;}
+.quiz-result{margin-top:1.3rem;background:var(--blue-light);border:1.5px solid rgba(26,86,219,.2);border-radius:var(--r);padding:1.3rem;display:none;}
+.quiz-result.show{display:block;}
+.qr-label{font-size:.64rem;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.35rem;}
+.qr-club{font-family:'Sora',sans-serif;font-size:1.05rem;font-weight:800;margin-bottom:.3rem;color:var(--text);}
+.qr-desc{color:var(--muted);font-size:.79rem;line-height:1.6;}
+.quiz-nav{display:flex;gap:.65rem;margin-top:1.1rem;align-items:center;}
+.quiz-prog{flex:1;background:var(--bg2);border-radius:4px;height:4px;}
+.quiz-prog-bar{height:4px;background:var(--blue);border-radius:4px;transition:width .4s;}
+
+/* Routine */
+.routine-table{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+.r-row{display:grid;grid-template-columns:140px 1fr;border-bottom:1px solid var(--border);transition:background .2s;}
+.r-row:last-child{border-bottom:none;}
+.r-row:hover{background:var(--blue-light);}
+.r-time{padding:.8rem 1.2rem;font-weight:700;font-size:.75rem;color:var(--blue);border-right:1px solid var(--border);display:flex;align-items:center;}
+.r-act{padding:.8rem 1.2rem;color:var(--muted);font-size:.79rem;display:flex;align-items:center;}
+
+/* Hostel */
+.hostel-grid{display:grid;grid-template-columns:1fr 1fr;gap:.95rem;}
+.h-item{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:1.2rem;display:flex;gap:.75rem;transition:all .25s;box-shadow:var(--shadow);}
+.h-item:hover{border-color:rgba(26,86,219,.22);background:var(--blue-light);}
+.h-icon{font-size:1.25rem;flex-shrink:0;}
+.h-title{font-weight:700;font-size:.82rem;margin-bottom:.15rem;color:var(--text);}
+.h-desc{color:var(--muted);font-size:.74rem;line-height:1.5;}
+
+/* Timeline */
+.timeline{position:relative;padding-left:2rem;}
+.timeline::before{content:'';position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:linear-gradient(to bottom,var(--blue),rgba(26,86,219,.15));}
+.tl-item{position:relative;margin-bottom:1.75rem;}
+.tl-item::before{content:'';position:absolute;left:-1.82rem;top:5px;width:9px;height:9px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px rgba(26,86,219,.4);}
+.tl-week{font-size:.64rem;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.2rem;}
+.tl-title{font-family:'Sora',sans-serif;font-weight:700;font-size:.88rem;margin-bottom:.25rem;color:var(--text);}
+.tl-desc{color:var(--muted);font-size:.77rem;line-height:1.6;}
+
+/* Dos/Donts */
+.dd-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;}
+.dd-box{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:1.4rem;box-shadow:var(--shadow);}
+.dd-box.dos{border-top:3px solid var(--green);}
+.dd-box.donts{border-top:3px solid var(--red);}
+.dd-head{display:flex;align-items:center;gap:.5rem;font-family:'Sora',sans-serif;font-weight:800;font-size:.88rem;margin-bottom:1.1rem;color:var(--text);}
+.tip{display:flex;gap:.55rem;align-items:flex-start;padding:.65rem;border-radius:9px;margin-bottom:.38rem;background:var(--bg);transition:background .2s;}
+.tip:hover{background:var(--blue-light);}
+.tip-icon{font-size:.85rem;flex-shrink:0;margin-top:1px;}
+.tip-text{font-size:.76rem;color:var(--muted);line-height:1.5;}
+.badge{font-size:.56rem;font-weight:800;padding:.07rem .38rem;border-radius:4px;flex-shrink:0;margin-left:auto;white-space:nowrap;}
+.badge.crit{background:rgba(224,36,36,.1);color:var(--red);}
+.badge.high{background:rgba(217,119,6,.1);color:var(--gold);}
+
+/* Mistake cards */
+.mistake-card{background:var(--white);border:1.5px solid var(--border);border-left:3px solid transparent;border-radius:var(--r);padding:1.3rem;transition:all .28s;box-shadow:var(--shadow);}
+.mistake-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.mistake-card.r{border-left-color:var(--red);}
+.mistake-card.g{border-left-color:var(--gold);}
+.mistake-card.p{border-left-color:var(--purple);}
+.mistake-card.c{border-left-color:var(--blue3);}
+.m-icon{font-size:1.3rem;margin-bottom:.45rem;}
+.m-title{font-family:'Sora',sans-serif;font-weight:700;font-size:.85rem;margin-bottom:.26rem;color:var(--text);}
+.m-desc{color:var(--muted);font-size:.77rem;line-height:1.55;}
+
+/* Resources */
+.res-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+.res-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:1.25rem;transition:all .28s;display:flex;flex-direction:column;box-shadow:var(--shadow);}
+.res-card:hover{border-color:rgba(26,86,219,.25);transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.res-icon{font-size:1.5rem;margin-bottom:.45rem;}
+.res-name{font-family:'Sora',sans-serif;font-weight:700;font-size:.83rem;margin-bottom:.25rem;color:var(--text);}
+.res-desc{color:var(--muted);font-size:.72rem;line-height:1.5;flex:1;margin-bottom:.55rem;}
+.res-link{color:var(--blue);font-size:.7rem;font-weight:700;text-decoration:none;}
+.res-link:hover{text-decoration:underline;}
+
+/* Portal */
+.portal-box{background:var(--blue-light);border:1.5px solid rgba(26,86,219,.18);border-radius:18px;padding:1.85rem;text-align:center;}
+.portal-title{font-family:'Sora',sans-serif;font-weight:800;font-size:1.1rem;margin-bottom:.42rem;color:var(--text);}
+.portal-desc{color:var(--muted);font-size:.81rem;margin-bottom:1.3rem;}
+.portal-tags{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;}
+.ptag{background:var(--white);border:1.5px solid var(--border);border-radius:8px;padding:.38rem .82rem;font-size:.74rem;font-weight:600;color:var(--text2);transition:all .2s;cursor:pointer;box-shadow:var(--shadow);}
+.ptag:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light);}
+
+/* FAQ */
+.faq{border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+.faq-item{border-bottom:1px solid var(--border);background:var(--white);}
+.faq-item:last-child{border-bottom:none;}
+.faq-q{padding:1.1rem 1.4rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;font-size:.82rem;transition:background .2s;user-select:none;color:var(--text);}
+.faq-q:hover{background:var(--blue-light);color:var(--blue);}
+.faq-chev{font-size:.66rem;color:var(--dim);transition:transform .3s;}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease;}
+.faq-a-inner{padding:0 1.4rem 1.2rem;color:var(--muted);font-size:.8rem;line-height:1.75;}
+.faq-item.open .faq-chev{transform:rotate(180deg);}
+.faq-item.open .faq-q{color:var(--blue);background:var(--blue-light);}
+
+/* Grids */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.05rem;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.05rem;}
+
+/* Guide tab bar */
+.guide-tab-bar{position:sticky;top:64px;z-index:400;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:.5rem 2.5rem;overflow-x:auto;box-shadow:0 2px 10px rgba(26,86,219,.05);}
+.guide-tab-bar>div{display:flex;gap:.2rem;max-width:1180px;margin:0 auto;white-space:nowrap;}
+
+/* ===== FOOTER ===== */
+footer{background:#0d1b3e;border-top:1px solid rgba(255,255,255,.06);padding:3.5rem 2.5rem 1.8rem;}
+.footer-inner{max-width:1180px;margin:0 auto;}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.5rem;}
+.footer-brand{font-family:'Sora',sans-serif;font-weight:800;font-size:.95rem;color:#fff;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem;}
+.footer-tagline{font-size:.76rem;color:rgba(255,255,255,.4);line-height:1.7;margin-bottom:.9rem;}
+.footer-contact{font-size:.72rem;color:rgba(255,255,255,.35);line-height:1.9;}
+.footer-contact a{color:#60a5fa;}
+.footer-col h4{color:#fff;font-family:'Sora',sans-serif;font-size:.8rem;font-weight:700;margin-bottom:.8rem;}
+.footer-col a{display:block;color:rgba(255,255,255,.35);text-decoration:none;font-size:.74rem;margin-bottom:.35rem;transition:color .2s;cursor:pointer;}
+.footer-col a:hover{color:#60a5fa;}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.65rem;}
+.footer-copy{font-size:.69rem;color:rgba(255,255,255,.25);}
+.footer-built{font-size:.67rem;color:rgba(255,255,255,.25);}
+.footer-built span{color:#60a5fa;}
+
+/* Blue info band */
+.info-band{background:var(--blue);padding:3rem 2.5rem;}
+.info-band-inner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;text-align:center;}
+.ib-num{font-family:'Sora',sans-serif;font-size:2rem;font-weight:800;color:#fff;}
+.ib-lbl{font-size:.75rem;color:rgba(255,255,255,.7);margin-top:.2rem;font-weight:500;}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){
+  .feat-grid,.res-grid{grid-template-columns:1fr 1fr;}
+  .flip-grid{grid-template-columns:1fr 1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .amma-vals{grid-template-columns:repeat(3,1fr);}
+  .hero-deco{display:none;}
+  .info-band-inner{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:768px){
+  nav{padding:0 1.1rem;}
+  .nav-links{display:none;}
+  .g2,.g3,.att-grid,.dd-grid,.hostel-grid,.cgpa-row,.branch-grid,.club-grid,.flip-grid,.feat-grid,.res-grid{grid-template-columns:1fr;}
+  .featured-club{grid-template-columns:1fr;}
+  .feat-icon-box{display:none;}
+  .footer-grid{grid-template-columns:1fr;}
+  .footer-bottom{flex-direction:column;text-align:center;}
+  .section{padding:3.5rem 1.25rem;}
+  .amma-section,.campus-strip{padding:3.5rem 1.25rem;}
+  .hero-inner{padding:2rem 1.25rem;}
+  .hero-stats{flex-wrap:wrap;gap:1.3rem;}
+  .amma-vals{grid-template-columns:repeat(2,1fr);}
+  .info-band-inner{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="cur-dot" id="cursorDot"></div>
+<div class="cur-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="goHome()">
+    <div class="nav-logo-icon">🧭</div>
+    <div class="nav-logo-text">
+      <div class="name">Campus Compass</div>
+      <div class="sub">Amrita Vishwa Vidyapeetham</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="goHome()">Home</button>
+    <button class="nav-link" onclick="goGuide('academic')">Academic Life</button>
+    <button class="nav-link" onclick="goGuide('clubs')">Clubs & Activities</button>
+    <button class="nav-link" onclick="goGuide('campus')">Campus Life</button>
+    <button class="nav-link" onclick="goGuide('survival')">Survival Kit</button>
+    <button class="nav-link" onclick="goGuide('resources')">Resources</button>
+  </div>
+  <button class="btn-nav" onclick="goGuide('academic')">Get Started →</button>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Always carry your college ID on campus</span>
+    <span class="ticker-item">75% attendance is mandatory — track from Day 1</span>
+    <span class="ticker-item">Join at least one club in your first week</span>
+    <span class="ticker-item">Never miss orientation — meet your best friends there</span>
+    <span class="ticker-item">Proxy attendance = disciplinary action</span>
+    <span class="ticker-item">Install the ERP app before you arrive</span>
+    <span class="ticker-item">Ask seniors anything — they were freshers once too</span>
+    <span class="ticker-item">Always carry your college ID on campus</span>
+    <span class="ticker-item">75% attendance is mandatory — track from Day 1</span>
+    <span class="ticker-item">Join at least one club in your first week</span>
+    <span class="ticker-item">Never miss orientation — meet your best friends there</span>
+    <span class="ticker-item">Proxy attendance = disciplinary action</span>
+    <span class="ticker-item">Install the ERP app before you arrive</span>
+    <span class="ticker-item">Ask seniors anything — they were freshers once too</span>
+  </div>
+</div>
+
+<!-- ===================== HOME PAGE ===================== -->
+<div class="page active" id="homePage">
+
+  <!-- HERO -->
+  <section class="hero-page">
+    <div class="hero-bg-blob"></div>
+    <div class="hero-bg-blob2"></div>
+    <div class="hero-inner">
+      <div style="max-width:640px;">
+        <div class="hero-tag">🎓 Fresher's Guide — July 2026 Batch</div>
+        <h1 class="hero-h1">Welcome to<br><span class="blue">Amrita Vishwa Vidyapeetham, Amaravati Campus</strong</span></h1>
+        <p class="hero-p">Your complete guide to starting your journey at <strong style="color:var(--text);">Amrita Vishwa Vidyapeetham, Amaravati Campus</strong>. Joining in <strong style="color:var(--blue);">July 2026</strong>? Navigate campus life with confidence.</p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="goGuide('academic')">Get Started →</button>
+          <button class="btn-ghost" onclick="scrollToAmma()">About Amma</button>
+        </div>
+        <div class="hero-stats">
+          <div><div class="hstat-n">350+</div><div class="hstat-l">Club Members</div></div>
+          <div><div class="hstat-n">15+</div><div class="hstat-l">Active Clubs</div></div>
+          <div><div class="hstat-n">6</div><div class="hstat-l">Guide Sections</div></div>
+          <div><div class="hstat-n">2026</div><div class="hstat-l">Batch Year</div></div>
+        </div>
+      </div>
+      <!-- Decorative blue stat cards — right side -->
+      <div class="hero-deco">
+        <div class="deco-card accent"><div class="dc-num">8.5+</div><div class="dc-lbl">Target CGPA for placements</div></div>
+        <div class="deco-card"><div class="dc-num">75%</div><div class="dc-lbl">Minimum attendance required</div></div>
+        <div class="deco-card"><div class="dc-num">Day 1</div><div class="dc-lbl">When to start tracking everything</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLUE INFO BAND -->
+  <div class="info-band reveal">
+    <div class="info-band-inner">
+      <div><div class="ib-num">350+</div><div class="ib-lbl">Club Members</div></div>
+      <div><div class="ib-num">15+</div><div class="ib-lbl">Active Student Clubs</div></div>
+      <div><div class="ib-num">11</div><div class="ib-lbl">Engineering Branches</div></div>
+      <div><div class="ib-num">2026</div><div class="ib-lbl">Your Batch Year</div></div>
+    </div>
+  </div>
+
+  <!-- FLIP CARDS -->
+  <section class="section section-alt">
+    <div class="sec-inner">
+      <div class="s-head reveal">
+        <div class="s-tag">✦ Explore the Guide</div>
+        <h2 class="s-title">Everything You Need to Know</h2>
+        <p class="s-desc">Six comprehensive sections covering every aspect of college life. Hover to discover what's inside.</p>
+      </div>
+      <div class="flip-grid reveal stagger">
+        <div class="flip-card" onclick="goGuide('academic')"><div class="flip-inner"><div class="flip-front"><div class="flip-icon">📚</div><div class="flip-title">Academic Life</div><div class="flip-desc">Branches, attendance rules, exam patterns, and CGPA tips</div></div><div class="flip-back"><div class="flip-back-title">Academic Life</div><div class="flip-back-text">Learn about CAT exams, lab records, how to maintain 8.5+ CGPA, and avoid exam hall detention</div></div></div></div>
+        <div class="flip-card" onclick="goGuide('clubs')"><div class="flip-inner"><div class="flip-front"><div class="flip-icon">🤝</div><div class="flip-title">Clubs & Activities</div><div class="flip-desc">Chakravyuha, ReLU, Robotics, Avisruta, Prachurya, and more</div></div><div class="flip-back"><div class="flip-back-title">Clubs & Activities</div><div class="flip-back-text">Discover 8 active clubs, take the Club Finder Quiz, and learn how to join from Day 1</div></div></div></div>
+        <div class="flip-card" onclick="goGuide('campus')"><div class="flip-inner"><div class="flip-front"><div class="flip-icon">🏠</div><div class="flip-title">Campus & Hostel Life</div><div class="flip-desc">Daily routine, hostel facilities, mess, Wi-Fi, health center</div></div><div class="flip-back"><div class="flip-back-title">Campus & Hostel Life</div><div class="flip-back-text">Your day from 6AM to 11PM, week-by-week first month guide, and tips to settle in fast</div></div></div></div>
+        <div class="flip-card" onclick="goGuide('survival')"><div class="flip-inner"><div class="flip-front"><div class="flip-icon">🛡️</div><div class="flip-title">Survival Kit</div><div class="flip-desc">Do's, don'ts, mistakes seniors made, mental health tips</div></div><div class="flip-back"><div class="flip-back-title">Survival Kit</div><div class="flip-back-text">Critical rules, time management tactics, and how to protect your GPA and mental health simultaneously</div></div></div></div>
+        <div class="flip-card" onclick="goGuide('resources')"><div class="flip-inner"><div class="flip-front"><div class="flip-icon">🛠️</div><div class="flip-title">Tools & Resources</div><div class="flip-desc">Apps, platforms, and portals every CSE student needs</div></div><div class="flip-back"><div class="flip-back-title">Tools & Resources</div><div class="flip-back-text">LeetCode, GitHub, ERP, NPTEL, VS Code — bookmark these before Day 1</div></div></div></div>
+        <div class="flip-card" onclick="goGuide('faq')"><div class="flip-inner"><div class="flip-front"><div class="flip-icon">❓</div><div class="flip-title">FAQ</div><div class="flip-desc">Most common fresher questions — answered by seniors</div></div><div class="flip-back"><div class="flip-back-title">FAQ</div><div class="flip-back-text">What to bring, how mess works, can you go outside, laptop specs, handling homesickness</div></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CAMPUS IMAGES -->
+  <section class="campus-strip">
+    <div class="campus-strip-inner">
+      <div class="s-head reveal" style="text-align:left;margin-bottom:1.5rem;">
+        <div class="s-tag" style="margin-bottom:.3rem;">📸 Campus Glimpses</div>
+        <h3 style="font-family:'Sora',sans-serif;font-weight:800;font-size:1.3rem;color:var(--text);">Life at Amrita Amaravati</h3>
+      </div>
+      <div style="display:grid;grid-template-columns:1.65fr 1fr 1fr;gap:1rem;margin-bottom:1rem;" class="reveal">
+        <div class="campus-img" style="aspect-ratio:16/10;">
+          <img src="https://webfiles.amrita.edu/2022/03/nbElb5oz-amrita-amaravati-campus-banner-2022.jpg" alt="Amrita campus main" loading="lazy"/>
+          <div class="ci-label">🏛️ Amrita Amaravati — Main Campus</div>
+        </div>
+        <div class="campus-img" style="aspect-ratio:4/3;">
+          <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=85" alt="Tech class" loading="lazy"/>
+          <div class="ci-label">👩‍💻 Tech Classes in Session</div>
+        </div>
+        <div class="campus-img" style="aspect-ratio:4/3;">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZK7hyCWhkstpEb6O6POemAimhnKzGc0wbRA&s" alt="Academic building" loading="lazy"/>
+          <div class="ci-label">🏫 Academic Block</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;" class="reveal">
+        <div class="campus-img" style="aspect-ratio:16/9;">
+          <img src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=700&q=85" alt="Library" loading="lazy"/>
+          <div class="ci-label">📚 Central Library</div>
+        </div>
+        <div class="campus-img" style="aspect-ratio:16/9;">
+          <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=700&q=85" alt="Computer lab" loading="lazy"/>
+          <div class="ci-label">💻 Computer Science Labs</div>
+        </div>
+        <div class="campus-img" style="aspect-ratio:16/9;">
+          <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=700&q=85" alt="Student life" loading="lazy"/>
+          <div class="ci-label">🎓 Student Life & Community</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- AMMA SECTION — text only, no photo -->
+  <section class="amma-section" id="ammaSection">
+    <div class="sec-inner">
+      <div class="amma-inner">
+        <div class="amma-text reveal">
+          <div class="s-tag">✦ Our Founder</div>
+          <h2>Mata Amritanandamayi — The Heart of Amrita</h2>
+          <p>Amrita Vishwa Vidyapeetham was founded by <strong style="color:var(--blue);">Mata Amritanandamayi Devi</strong> — universally called Amma (Mother) — one of India's most revered spiritual and humanitarian figures.</p>
+          <p>Amma's vision for education goes far beyond degrees and careers. She envisioned Amrita as a place where students develop not just technical excellence, but character, empathy, and a genuine desire to serve humanity.</p>
+          <div class="amma-main-quote">
+            <p>"Where there is love, there is life. Where there is knowledge, there is light."</p>
+            <cite>— Mata Amritanandamayi (Amma)</cite>
+          </div>
+          <div class="amma-main-quote" style="margin-top:.85rem;">
+            <p>"Education is not merely about building a career. It must build character, compassion and the capacity to serve."</p>
+            <cite>— Mata Amritanandamayi (Amma)</cite>
+          </div>
+         
+                    <div class="amma-vals" style="margin-top:1.6rem;">
+            <div class="av"><div class="av-i">🙏</div><div class="av-t">Compassion First</div></div>
+            <div class="av"><div class="av-i">🎓</div><div class="av-t">Academic Excellence</div></div>
+            <div class="av"><div class="av-i">🌍</div><div class="av-t">Global Service</div></div>
+            <div class="av"><div class="av-i">✨</div><div class="av-t">Spiritual Values</div></div>
+            <div class="av"><div class="av-i">🤝</div><div class="av-t">Community Care</div></div>
+            <div class="av"><div class="av-i">💡</div><div class="av-t">Innovation</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ABOUT FEATURES -->
+  <section class="section">
+    <div class="sec-inner">
+      <div class="s-head reveal">
+        <div class="s-tag">🏛️ About the College</div>
+        <h2 class="s-title">Why Amrita Amaravati?</h2>
+        <p class="s-desc">A multi-disciplinary, research-intensive university ranked among India's top institutions.</p>
+      </div>
+      <div class="feat-grid reveal stagger">
+        <div class="feat-card"><span class="feat-em">🏗️</span><div class="feat-t">World-Class Infrastructure</div><div class="feat-d">State-of-the-art facilities, modern classrooms, and well-equipped labs at the Amaravati campus.</div></div>
+        <div class="feat-card"><span class="feat-em">🔬</span><div class="feat-t">Research Excellence</div><div class="feat-d">Consistently ranked among India's top research universities with opportunities from Year 1.</div></div>
+        <div class="feat-card"><span class="feat-em">🌱</span><div class="feat-t">Holistic Development</div><div class="feat-d">Green campus, vibrant club culture, sports facilities, and a strong sense of community.</div></div>
+        <div class="feat-card"><span class="feat-em">🌍</span><div class="feat-t">Global Connections</div><div class="feat-d">International collaborations, exchange programs, and industry partnerships worldwide.</div></div>
+        <div class="feat-card"><span class="feat-em">💼</span><div class="feat-t">Strong Placements</div><div class="feat-d">Top recruiters visit campus. Maintain 8.5+ CGPA and a good portfolio to land great roles.</div></div>
+        <div class="feat-card"><span class="feat-em">🎓</span><div class="feat-t">Values-Based Education</div><div class="feat-d">Rooted in Amma's philosophy — education that builds character alongside technical skills.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="info-band" style="padding:3.5rem 2.5rem;">
+    <div style="max-width:1180px;margin:0 auto;text-align:center;">
+      <h2 style="font-family:'Sora',sans-serif;font-size:clamp(1.5rem,2.5vw,2rem);font-weight:800;color:#fff;margin-bottom:.65rem;">Ready to Start Your Journey?</h2>
+      <p style="color:rgba(255,255,255,.7);font-size:.92rem;margin-bottom:1.85rem;">Everything from academics to hostel life, clubs to survival tips — all in one place.</p>
+      <div style="display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-primary" style="background:#fff;color:var(--blue);box-shadow:none;" onclick="goGuide('academic')">Open Campus Guide →</button>
+        <button class="btn-ghost" style="border-color:rgba(255,255,255,.4);color:#fff;background:transparent;" onclick="goGuide('clubs')">Explore Clubs</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">🧭 Campus Compass</div>
+          <div class="footer-tagline">Your comprehensive guide to navigating life at Amrita Vishwa Vidyapeetham, Amaravati Campus. Built for freshers joining July 2026.</div>
+          <div class="footer-contact">📍 Amrita Vishwa Vidyapeetham, Amaravati, AP<br>📞 <a href="tel:+918632376999">+91-863-2376999</a><br>✉️ <a href="mailto:info@amrita.edu">info@amrita.edu</a></div>
+        </div>
+        <div class="footer-col"><h4>Sections</h4><a onclick="goGuide('academic')">Academic Life</a><a onclick="goGuide('clubs')">Clubs & Activities</a><a onclick="goGuide('campus')">Campus Life</a><a onclick="goGuide('survival')">Survival Kit</a><a onclick="goGuide('resources')">Resources</a><a onclick="goGuide('faq')">FAQ</a></div>
+        <div class="footer-col"><h4>Top Clubs</h4><a onclick="goGuide('clubs')">Chakravyuha</a><a onclick="goGuide('clubs')">Team Bi0s</a><a onclick="goGuide('clubs')">FOSS@Amrita</a><a onclick="goGuide('clubs')">IEEE Branch</a><a onclick="goGuide('clubs')">Robotics Club</a></div>
+        <div class="footer-col"><h4>Resources</h4><a href="https://nptel.ac.in" target="_blank">NPTEL</a><a href="https://leetcode.com" target="_blank">LeetCode</a><a href="https://github.com" target="_blank">GitHub</a><a href="https://coursera.org" target="_blank">Coursera</a><a href="https://kaggle.com" target="_blank">Kaggle</a></div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 Amrita Vishwa Vidyapeetham. All rights reserved.</div>
+        <div class="footer-built">Built by <span>Chakravyuha Technical Club</span> for freshers joining July 2026</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===================== GUIDE PAGE ===================== -->
+<div class="page" id="guidePage">
+  <div class="guide-tab-bar">
+    <div>
+      <button class="nav-link guide-tab active" data-sec="academic" onclick="switchSection('academic')">📚 Academics</button>
+      <button class="nav-link guide-tab" data-sec="clubs" onclick="switchSection('clubs')">🤝 Clubs</button>
+      <button class="nav-link guide-tab" data-sec="campus" onclick="switchSection('campus')">🏠 Campus Life</button>
+      <button class="nav-link guide-tab" data-sec="survival" onclick="switchSection('survival')">🛡️ Survival Kit</button>
+      <button class="nav-link guide-tab" data-sec="resources" onclick="switchSection('resources')">🛠️ Resources</button>
+      <button class="nav-link guide-tab" data-sec="faq" onclick="switchSection('faq')">❓ FAQ</button>
+    </div>
+  </div>
+
+  <!-- ACADEMIC -->
+  <div class="guide-section" id="gs-academic">
+    <div class="section">
+      <div class="sec-inner">
+        <div class="s-head reveal"><div class="s-tag">📚 Section 2</div><h2 class="s-title">Academic Life</h2><p class="s-desc">Everything you need to know about academics at Amrita Amaravati</p></div>
+        <div style="border-radius:16px;overflow:hidden;margin-bottom:2.5rem;" class="reveal">
+          <img src="https://drupal.mbauniverse.com/sites/default/files/collegebanner/Amravati-02.jpg" alt="Campus" style="width:100%;height:240px;object-fit:cover;display:block;"/>
+          <div style="background:var(--blue);padding:.85rem 1.4rem;"><span style="color:#fff;font-weight:700;font-size:.86rem;">🏫 Academic Excellence at Amrita Amaravati</span></div>
+        </div>
+        <div class="sub-title reveal">🎓 Engineering Branches</div>
+        <div class="branch-grid reveal stagger">
+          <div class="branch-card"><div class="branch-name">Computer Science & Engineering (CSE)</div><div class="branch-desc">Core CS fundamentals, programming, data structures, AI/ML, software development</div><div class="pills"><span class="pill"></span><span class="pill"></span><span class="pill"></span><span class="pill"></span></div></div>
+          <div class="branch-card"><div class="branch-name">Artificial Intelligence </div><div class="branch-desc">Focuses on creating intelligent systems that can learn, analyze data, and make decisions like humans.</div><div class="pills"><span class="pill"></span><span class="pill"></span><span class="pill"></span></div></div>
+          <div class="branch-card"><div class="branch-name">Computer and Communication Engineering</div><div class="branch-desc">Combines computer science and communication technologies, covering software, networking, and electronics</div><div class="pills"><span class="pill"></span><span class="pill"></span><span class="pill"></span></div></div>
+          <div class="branch-card"><div class="branch-name">MBA (Master of Business Administration)</div><div class="branch-desc">Develops skills in management, leadership, finance, marketing, and business strategy.</div><div class="pills"><span class="pill"></span><span class="pill"></span><span class="pill"></span></div></div>
+        </div>
+        <div class="sub-title reveal" style="margin-top:3rem;">📋 How Classes & Labs Work</div>
+        <div class="g3 reveal stagger">
+          <div class="feat-card"><span class="feat-em">🏫</span><div class="feat-t">Theory Classes</div><div class="feat-d">Each hour is 50 mins. You'll have 5–6 theory classes per day. Attendance tracked digitally every session.</div></div>
+          <div class="feat-card"><span class="feat-em">🔬</span><div class="feat-t">Lab Sessions</div><div class="feat-d">Labs are 2–3 hour slots. Write lab records submitted next session. Never skip lab — records count toward internal marks.</div></div>
+          <div class="feat-card"><span class="feat-em">📝</span><div class="feat-t">Practicals & Viva</div><div class="feat-d">End-semester practical exam with viva. Know your experiments — examiners ask basics!</div></div>
+        </div>
+        <div class="sub-title reveal" style="margin-top:3rem;">⚠️ Attendance Rules</div>
+        <div class="notice reveal"><div style="font-size:1.2rem;flex-shrink:0;">⚠️</div><div><div class="nt">Important Notice</div><p>Attendance is strictly monitored. Failing to meet the minimum requirement may result in detention or being barred from semester exams.</p></div></div>
+        <div class="att-grid reveal">
+          <div class="att-item"><div class="att-title">Minimum Attendance</div><div class="att-desc">75% mandatory for all courses to be eligible for exams</div></div>
+          <div class="att-item"><div class="att-title">Medical Leave</div><div class="att-desc">Medical certificate required for leaves exceeding 3 consecutive days</div></div>
+          <div class="att-item"><div class="att-title">Late Entry</div><div class="att-desc">15 minutes grace period; beyond that, marked absent for that hour</div></div>
+          <div class="att-item"><div class="att-title">Proxy Attendance</div><div class="att-desc">Strictly prohibited — can lead to disciplinary action</div></div>
+        </div>
+        <div class="sub-title reveal" style="margin-top:3rem;">📊 Examination Pattern</div>
+        <div class="accordion reveal">
+          <div class="acc-item"><div class="acc-header" onclick="toggleAcc(this)">Continuous Assessment Tests(CAT)  <span class="chev">▼</span></div><div class="acc-body"><div class="acc-body-inner">CAT exams are held periodically throughout the semester. Typically 2–3 CATs per semester.<ul><li>CAT 1: After ~30% of syllabus</li><li>CAT 2: After ~60% of syllabus</li><li>Contributes ~30–40% to total marks</li></ul></div></div></div>
+          <div class="acc-item"><div class="acc-header" onclick="toggleAcc(this)">End Semester Examination (ESE) <span class="chev">▼</span></div><div class="acc-body"><div class="acc-body-inner">ESE covers the entire syllabus — 30% of your total marks.<ul><li>Start preparing at least 4 weeks before</li><li>Previous year papers are your best friend</li><li>Form study groups for better retention</li></ul></div></div></div>
+          <div class="acc-item"><div class="acc-header" onclick="toggleAcc(this)">Assignments & Quizzes <span class="chev">▼</span></div><div class="acc-body"><div class="acc-body-inner">Regular assignments, quizzes, and lab records contribute to internal marks.<ul><li>Submit before deadline — no grace</li><li>Lab records: neat observations + correct results</li><li>Quizzes can be surprise or announced</li></ul></div></div></div>
+          <div class="acc-item"><div class="acc-header" onclick="toggleAcc(this)">CGPA Tips from Day 1 <span class="chev">▼</span></div><div class="acc-body"><div class="acc-body-inner">First semester CGPA sets the tone for your entire journey.<ul><li>Attend all classes — internal marks include attendance</li><li>Submit every assignment on time</li><li>Study a little every day instead of cramming</li><li>CGPA above 8.5 opens most placement doors</li></ul></div></div></div>
+        </div>
+        <div class="cgpa-row reveal">
+          <div class="cgpa-box"><div class="cgpa-num">10.0</div><div class="cgpa-txt">Perfect CGPA — attend all classes, submit everything, ace every exam</div></div>
+          <div class="cgpa-box"><div class="cgpa-num">8.5+</div><div class="cgpa-txt">Great CGPA — eligible for most top company placements and internships</div></div>
+          <div class="cgpa-box"><div class="cgpa-num">75%</div><div class="cgpa-txt">Minimum attendance — fall below this and you can't sit for exams</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLUBS -->
+  <div class="guide-section" id="gs-clubs" style="display:none;">
+    <div class="section">
+      <div class="sec-inner">
+        <div class="s-head reveal"><div class="s-tag">🤝 Section 3</div><h2 class="s-title">Clubs & Extracurricular Activities</h2><p class="s-desc">Explore diverse clubs and activities to enhance your college experience</p></div>
+               <div class="sub-title reveal">🏆 Top Clubs at Amrita Amaravati</div>
+        <div class="club-grid reveal stagger">
+          <div class="club-card"><span class="ctbadge sports">Sports</span><div class="club-name">Avisruta</div><div class="club-desc">The sports and athletics club of Amrita Amaravati. Competitions, tournaments, inter-college events, fitness programs, and building a champion culture on campus.</div></div>
+          <div class="club-card"><span class="ctbadge cultural">Cultural</span><div class="club-name">Prachurya</div><div class="club-desc">The cultural club celebrating art, music, dance, and traditions. Annual fests, performances, and cultural showcases that bring the campus to life.</div></div>
+          <div class="club-card"><span class="ctbadge social">Social</span><div class="club-name">Raksha Club</div><div class="club-desc">Focused on safety, awareness, and community well-being. Drives, workshops, and initiatives that protect and empower students on campus.</div></div>
+          <div class="club-card"><span class="ctbadge tech">Technical</span><div class="club-name">ReLU Club</div><div class="club-desc">The AI & Machine Learning club. Deep learning workshops, project builds, competitions, and bridging the gap between theory and real-world AI applications.</div></div>
+          <div class="club-card"><span class="ctbadge tech">Technical</span><div class="club-name">Robotics Club</div><div class="club-desc">Design, build, and program robots. Automation projects, drone programming, and national-level robotics competitions. Hands-on engineering from Day 1.</div></div>
+          <div class="club-card"><span class="ctbadge social">Social</span><div class="club-name">Nitya Sparsh</div><div class="club-desc">Community service and social welfare club. Village outreach, blood donation drives, environmental initiatives — living Amma's values through action.</div></div>
+          <div class="club-card"><span class="ctbadge tech">Technical</span><div class="club-name">Chakravyuha Club</div><div class="club-desc">Premier technical innovation club of Amrita Amaravati. Hackathons, Build with AI Challenge, workshops, and real-world impact projects. 350+ members strong.</div></div>
+          <div class="club-card"><span class="ctbadge cultural">Arts</span><div class="club-name">Drishya Club</div><div class="club-desc">The visual arts and photography club. Capturing campus moments, photography exhibitions, videography, and visual storytelling through creative expression.</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:3rem;" class="reveal">
+          <div>
+            <div class="sub-title" style="margin-top:0;">📋 How to Join Clubs</div>
+            <div class="steps">
+              <div class="step"><div class="step-n">1</div><div><div class="step-title">Orientation Week</div><div class="step-desc">Attend club recruitment drives — clubs set up stalls and take sign-ups.</div></div></div>
+              <div class="step"><div class="step-n">2</div><div><div class="step-title">Express Interest</div><div class="step-desc">Sign up at stalls, fill forms, join WhatsApp/Telegram groups.</div></div></div>
+              <div class="step"><div class="step-n">3</div><div><div class="step-title">Attend Intro Sessions</div><div class="step-desc">Learn about mission, activities, and expectations.</div></div></div>
+              <div class="step"><div class="step-n">4</div><div><div class="step-title">Selection (if any)</div><div class="step-desc">Competitive clubs like Team Bi0s may have interviews. Most have open membership.</div></div></div>
+              <div class="step"><div class="step-n">5</div><div><div class="step-title">Active Participation</div><div class="step-desc">Attend meetings, participate in events, and contribute to grow within the club.</div></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="sub-title" style="margin-top:0;">💡 Why Extracurriculars Matter</div>
+            <div class="g2" style="gap:.65rem;">
+              <div class="feat-card" style="padding:.95rem;"><span class="feat-em" style="font-size:1.4rem;">🚀</span><div class="feat-t">Skill Dev</div><div class="feat-d">Learn beyond the classroom</div></div>
+              <div class="feat-card" style="padding:.95rem;"><span class="feat-em" style="font-size:1.4rem;">🤝</span><div class="feat-t">Networking</div><div class="feat-d">Connect with industry pros</div></div>
+              <div class="feat-card" style="padding:.95rem;"><span class="feat-em" style="font-size:1.4rem;">📄</span><div class="feat-t">Resume</div><div class="feat-d">Add valuable experiences</div></div>
+              <div class="feat-card" style="padding:.95rem;"><span class="feat-em" style="font-size:1.4rem;">👑</span><div class="feat-t">Leadership</div><div class="feat-d">Develop org skills</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="sub-title reveal" style="margin-top:3rem;">🎯 Club Finder Quiz — Which Club Suits You?</div>
+        <div class="quiz-box reveal">
+          <div id="quizContent">
+            <div class="quiz-q" id="quizQuestion"></div>
+            <div class="quiz-opts" id="quizOpts"></div>
+            <div class="quiz-nav">
+              <div class="quiz-prog"><div class="quiz-prog-bar" id="quizBar"></div></div>
+              <span id="quizStep" style="font-size:.72rem;color:var(--muted);white-space:nowrap;"></span>
+            </div>
+          </div>
+          <div class="quiz-result" id="quizResult">
+            <div class="qr-label">Your Best Match 🎉</div>
+            <div class="qr-club" id="qrClub"></div>
+            <div class="qr-desc" id="qrDesc"></div>
+            <button class="btn-primary" style="margin-top:.9rem;" onclick="resetQuiz()">Retake Quiz →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAMPUS LIFE -->
+  <div class="guide-section" id="gs-campus" style="display:none;">
+    <div class="section">
+      <div class="sec-inner">
+        <div class="s-head reveal"><div class="s-tag">🏠 Section 4</div><h2 class="s-title">Campus & Hostel Life</h2><p class="s-desc">Your home away from home — facilities, routine, and settling in tips</p></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:2.5rem;" class="reveal">
+          <div style="border-radius:12px;overflow:hidden;aspect-ratio:4/3;"><img src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=600&q=85" alt="Hostel" style="width:100%;height:100%;object-fit:cover;"/></div>
+          <div style="border-radius:12px;overflow:hidden;aspect-ratio:4/3;"><img src="https://images.unsplash.com/photo-1567168544813-cc03465b4fa8?w=600&q=85" alt="Mess" style="width:100%;height:100%;object-fit:cover;"/></div>
+          <div style="border-radius:12px;overflow:hidden;aspect-ratio:4/3;"><img src="https://images.unsplash.com/photo-1547347298-4074fc3086f0?w=600&q=85" alt="Sports" style="width:100%;height:100%;object-fit:cover;"/></div>
+        </div>
+        <div class="sub-title reveal">⏰ A Typical Day at Amrita Amaravati</div>
+        <div class="routine-table reveal">
+          <div class="r-row"><div class="r-time">🌅 7:30 AM</div><div class="r-act">Wake up, morning routine, breakfast at hostel mess</div></div>
+          <div class="r-row"><div class="r-time">📚 9:00 AM</div><div class="r-act">First lecture begins — be there 5 minutes early!</div></div>
+          <div class="r-row"><div class="r-time">☕ 10:30 AM</div><div class="r-act">Short break — grab chai or snacks from the canteen</div></div>
+          <div class="r-row"><div class="r-time">🍛 1:00 PM</div><div class="r-act">Lunch break — mess or canteen, 45 minutes</div></div>
+          <div class="r-row"><div class="r-time">🔬 2:00 PM</div><div class="r-act">Afternoon labs and practicals</div></div>
+          <div class="r-row"><div class="r-time">🎮 5:00 PM</div><div class="r-act">Free time — sports, club activities, or relaxing</div></div>
+          <div class="r-row"><div class="r-time">🍽️ 7:30 PM</div><div class="r-act">Dinner at mess — don't miss it!</div></div>
+          <div class="r-row"><div class="r-time">📖 9:00 PM</div><div class="r-act">Study hours — review the day's lectures and assignments</div></div>
+          <div class="r-row"><div class="r-time">🌙 11:00 PM</div><div class="r-act">Lights out — sleep is crucial for performance!</div></div>
+        </div>
+        <div class="sub-title reveal" style="margin-top:3rem;">🏠 Hostel & Campus Facilities</div>
+        <div class="hostel-grid reveal stagger">
+          <div class="h-item"><div class="h-icon">🏠</div><div><div class="h-title">Hostel Accommodation</div><div class="h-desc">Separate hostels for boys and girls with 24/7 security. Single, double, and triple rooms.</div></div></div>
+          <div class="h-item"><div class="h-icon">🍛</div><div><div class="h-title">Mess & Canteen</div><div class="h-desc">Breakfast 7AM, lunch 1PM, dinner 7:30PM. Canteen open all day for snacks.</div></div></div>
+          <div class="h-item"><div class="h-icon">📶</div><div><div class="h-title">Wi-Fi & Connectivity</div><div class="h-desc">Campus-wide high-speed internet. Access ERP, learning platforms, research databases.</div></div></div>
+          <div class="h-item"><div class="h-icon">🏥</div><div><div class="h-title">Health Center</div><div class="h-desc">On-campus medical center with doctor and nurse. Emergency services available 24/7.</div></div></div>
+          <div class="h-item"><div class="h-icon">📚</div><div><div class="h-title">Central Library</div><div class="h-desc">Books, journals, e-resources, quiet study zones, printing services, NPTEL access.</div></div></div>
+          <div class="h-item"><div class="h-icon">🚌</div><div><div class="h-title">Transport</div><div class="h-desc">Campus buses to nearby towns. Bike parking, autos and cabs outside gates.</div></div></div>
+        </div>
+        <div class="sub-title reveal" style="margin-top:3rem;">📅 Your First Month — Week by Week</div>
+        <div class="timeline reveal">
+          <div class="tl-item"><div class="tl-week">Week 1</div><div class="tl-title">Orientation & Settling In</div><div class="tl-desc">Attend orientation, collect ID, explore campus, meet batch mates, join WhatsApp groups.</div></div>
+          <div class="tl-item"><div class="tl-week">Week 2</div><div class="tl-title">Classes Begin & Club Recruitment</div><div class="tl-desc">Regular classes start, lab schedules released, club stalls set up. Attend 2–3 club sessions.</div></div>
+          <div class="tl-item"><div class="tl-week">Week 3</div><div class="tl-title">Finding Your Rhythm</div><div class="tl-desc">Settle into class routine, start club sessions, understand attendance tracking on ERP.</div></div>
+          <div class="tl-item"><div class="tl-week">Week 4</div><div class="tl-title">First Assignment & Lab Record</div><div class="tl-desc">First assignments due, first lab records to complete. Tests your time management!</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SURVIVAL -->
+  <div class="guide-section" id="gs-survival" style="display:none;">
+    <div class="section">
+      <div class="sec-inner">
+        <div class="s-head reveal"><div class="s-tag">🛡️ Section 5</div><h2 class="s-title">Survival Kit</h2><p class="s-desc">Essential tips, common mistakes, and strategies to thrive in college</p></div>
+        <div class="dd-grid reveal">
+          <div class="dd-box dos">
+            <div class="dd-head"><span style="color:var(--green);font-size:1rem;">✓</span> Do's — Follow These</div>
+            <div class="tip"><div class="tip-icon">🎯</div><div class="tip-text">Attend Orientation — learn campus navigation and meet your people</div><span class="badge crit">Critical</span></div>
+            <div class="tip"><div class="tip-icon">👫</div><div class="tip-text">Make Friends Early — first weeks are crucial. Be open, introduce yourself</div><span class="badge high">High</span></div>
+            <div class="tip"><div class="tip-icon">📅</div><div class="tip-text">Organize Your Schedule — use a planner to track classes, assignments, deadlines</div><span class="badge crit">Critical</span></div>
+            <div class="tip"><div class="tip-icon">❓</div><div class="tip-text">Ask Questions — don't hesitate to ask seniors, faculty, or wardens</div><span class="badge high">High</span></div>
+            <div class="tip"><div class="tip-icon">🥗</div><div class="tip-text">Stay Healthy — eat well, sleep enough, exercise regularly</div><span class="badge crit">Critical</span></div>
+            <div class="tip"><div class="tip-icon">☁️</div><div class="tip-text">Backup Your Work — use Google Drive or OneDrive for all assignments</div><span class="badge high">High</span></div>
+          </div>
+          <div class="dd-box donts">
+            <div class="dd-head"><span style="color:var(--red);font-size:1rem;">✕</span> Don'ts — Avoid These</div>
+            <div class="tip"><div class="tip-icon">🚫</div><div class="tip-text">Don't Skip Classes — especially in Semester 1. Getting behind is very hard to recover</div><span class="badge crit">Critical</span></div>
+            <div class="tip"><div class="tip-icon">🛑</div><div class="tip-text">Don't Do Proxy Attendance — can get you suspended. Not worth it, ever</div><span class="badge crit">Critical</span></div>
+            <div class="tip"><div class="tip-icon">⚡</div><div class="tip-text">Don't Cram Before Exams — study every day. Cramming ruins performance and health</div><span class="badge high">High</span></div>
+            <div class="tip"><div class="tip-icon">🏠</div><div class="tip-text">Don't Stay Isolated — homesickness is real, but isolation makes it worse</div><span class="badge high">High</span></div>
+            <div class="tip"><div class="tip-icon">📵</div><div class="tip-text">Don't Ignore Deadlines — assignment cutoffs are strict. Missing costs you easy marks</div><span class="badge crit">Critical</span></div>
+            <div class="tip"><div class="tip-icon">🌙</div><div class="tip-text">Don't Pull All-nighters Regularly — chronic sleep deprivation tanks grades and health</div><span class="badge high">High</span></div>
+          </div>
+        </div>
+        <div class="sub-title reveal">😬 Common Senior Mistakes — Don't Repeat These</div>
+        <div class="g3 reveal stagger">
+          <div class="mistake-card r"><div class="m-icon">😓</div><div class="m-title">Underestimating Attendance</div><div class="m-desc">"I'll attend more later." Many seniors got barred from exams. Track from Week 1.</div></div>
+          <div class="mistake-card g"><div class="m-icon">🥱</div><div class="m-title">Procrastinating on Labs</div><div class="m-desc">Lab records pile up fast. Complete and get them signed the same week.</div></div>
+          <div class="mistake-card p"><div class="m-icon">📵</div><div class="m-title">Not Joining Any Club</div><div class="m-desc">Many seniors regret this. It's how you build skills, network, and make college memorable.</div></div>
+          <div class="mistake-card c"><div class="m-icon">🤐</div><div class="m-title">Not Talking to Seniors</div><div class="m-desc">Seniors are a goldmine — shortcuts, exam tips, and how to navigate college systems.</div></div>
+          <div class="mistake-card r"><div class="m-icon">🧠</div><div class="m-title">Ignoring Mental Health</div><div class="m-desc">Stress is real. Talk to friends, use the counseling center, take breaks.</div></div>
+          <div class="mistake-card g"><div class="m-icon">💤</div><div class="m-title">Poor Sleep Habits</div><div class="m-desc">Gaming till 3AM seems fun until exam season. Protect your sleep.</div></div>
+        </div>
+        <div class="sub-title reveal" style="margin-top:3rem;">⏱️ Time Management Tips</div>
+        <div class="g3 reveal stagger">
+          <div class="feat-card"><span class="feat-em">📊</span><div class="feat-t">The 2-Hour Rule</div><div class="feat-d">Spend 2 hours reviewing each lecture the same evening. Beats 3 hours of cramming.</div></div>
+          <div class="feat-card"><span class="feat-em">🎯</span><div class="feat-t">Weekly Planning</div><div class="feat-d">Every Sunday, list your week's deadlines. Assign days to complete them.</div></div>
+          <div class="feat-card"><span class="feat-em">⚖️</span><div class="feat-t">Balance Rule</div><div class="feat-d">Weekdays = academics. Weekend = studies + clubs + friends + rest.</div></div>
+        </div>
+        <div class="sub-title reveal" style="margin-top:3rem;">💚 Mental Health & Stress Management</div>
+        <div class="g2 reveal stagger">
+          <div class="feat-card" style="border-left:3px solid var(--green);"><span class="feat-em">🧘</span><div class="feat-t">It's Okay to Struggle</div><div class="feat-d">Every fresher goes through adjustment. Homesickness, academic pressure, and social anxiety are normal.</div></div>
+          <div class="feat-card" style="border-left:3px solid var(--blue);"><span class="feat-em">💬</span><div class="feat-t">Talk to Someone</div><div class="feat-d">Amrita has a counseling center. Talking to friends, RAs, or counselors helps more than bottling up.</div></div>
+          <div class="feat-card" style="border-left:3px solid var(--purple);"><span class="feat-em">🏃</span><div class="feat-t">Stay Active</div><div class="feat-d">Exercise is the #1 stress buster. Even a 20-minute walk after dinner dramatically improves mood.</div></div>
+          <div class="feat-card" style="border-left:3px solid var(--gold);"><span class="feat-em">🎯</span><div class="feat-t">Set Small Goals</div><div class="feat-d">Big goals feel overwhelming. Break into weekly targets. Small wins build momentum.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESOURCES -->
+  <div class="guide-section" id="gs-resources" style="display:none;">
+    <div class="section">
+      <div class="sec-inner">
+        <div class="s-head reveal"><div class="s-tag">🛠️ Section 6</div><h2 class="s-title">Must-Have Tools & Resources</h2><p class="s-desc">Apps, websites, and platforms every CSE fresher at Amrita should know from Day 1</p></div>
+        <div class="sub-title reveal">📱 Essential Apps to Install</div>
+        <div class="res-grid reveal stagger">
+          <div class="res-card"><div class="res-icon">🏫</div><div class="res-name">Amrita ERP</div><div class="res-desc">Attendance, grades, timetable, and fee payments. Install before you arrive.</div><a class="res-link" href="#">my.amrita.edu →</a></div>
+          <div class="res-card"><div class="res-icon">📹</div><div class="res-name">NPTEL</div><div class="res-desc">Free video lectures by IIT/IISc professors. Gold standard for certifications.</div><a class="res-link" href="https://nptel.ac.in" target="_blank">nptel.ac.in →</a></div>
+          <div class="res-card"><div class="res-icon">💻</div><div class="res-name">LeetCode</div><div class="res-desc">Practice DSA for placements. Start early — consistency beats cramming.</div><a class="res-link" href="https://leetcode.com" target="_blank">leetcode.com →</a></div>
+          <div class="res-card"><div class="res-icon">🌐</div><div class="res-name">GeeksforGeeks</div><div class="res-desc">Theory + code for every CS concept. Go-to reference for every CS student.</div><a class="res-link" href="https://geeksforgeeks.org" target="_blank">gfg.org →</a></div>
+          <div class="res-card"><div class="res-icon">🎓</div><div class="res-name">Coursera</div><div class="res-desc">Free audit option for university courses. Great for AI/ML specializations.</div><a class="res-link" href="https://coursera.org" target="_blank">coursera.org →</a></div>
+          <div class="res-card"><div class="res-icon">🐙</div><div class="res-name">GitHub</div><div class="res-desc">Version control and project hosting. Every CS student must have an active GitHub.</div><a class="res-link" href="https://github.com" target="_blank">github.com →</a></div>
+          <div class="res-card"><div class="res-icon">📝</div><div class="res-name">Notion</div><div class="res-desc">Notes, assignments, project planning — all in one place. Free for students.</div><a class="res-link" href="https://notion.so" target="_blank">notion.so →</a></div>
+          <div class="res-card"><div class="res-icon">💬</div><div class="res-name">VS Code</div><div class="res-desc">The best code editor. Free, fast, extensions for every language you'll learn.</div><a class="res-link" href="https://code.visualstudio.com" target="_blank">vscode →</a></div>
+        </div>
+        <div class="sub-title reveal" style="margin-top:3rem;">🏆 Learning Platforms</div>
+        <div class="g3 reveal stagger">
+          <div class="feat-card"><span class="feat-em">🏆</span><div class="feat-t">HackerRank</div><div class="feat-d">Coding challenges and certifications. Recruiters check this — get certified in Year 1.</div></div>
+          <div class="feat-card"><span class="feat-em">⚡</span><div class="feat-t">Codeforces</div><div class="feat-d">Competitive programming contests. Trains you to think fast under pressure.</div></div>
+          <div class="feat-card"><span class="feat-em">🎥</span><div class="feat-t">YouTube</div><div class="feat-d">CodeWithHarry, Neetcode, Abdul Bari — free content often better than textbooks.</div></div>
+          <div class="feat-card"><span class="feat-em">🔬</span><div class="feat-t">Kaggle</div><div class="feat-d">Data science and ML competitions. Free courses and datasets.</div></div>
+          <div class="feat-card"><span class="feat-em">☁️</span><div class="feat-t">Google Colab</div><div class="feat-d">Free cloud-based notebooks with GPU. Run ML experiments without a powerful laptop.</div></div>
+          <div class="feat-card"><span class="feat-em">📊</span><div class="feat-t">Overleaf</div><div class="feat-d">Online LaTeX editor for research papers. Used by researchers worldwide.</div></div>
+        </div>
+        <div class="sub-title reveal" style="margin-top:3rem;">🔗 Important College Portals</div>
+        <div class="portal-box reveal">
+          <div class="portal-title">Bookmark These on Day 1</div>
+          <div class="portal-desc">You'll need these portals constantly throughout your time at Amrita</div>
+          <div class="portal-tags">
+            <span class="ptag">🏫 Amrita ERP Portal</span><span class="ptag">📅 Attendance Tracker</span><span class="ptag">📧 Amrita Mail</span><span class="ptag">📚 Digital Library</span><span class="ptag">💰 Fee Payment Portal</span><span class="ptag">🎓 NPTEL Courses</span><span class="ptag">📋 Results Portal</span><span class="ptag">🏠 Hostel Portal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="guide-section" id="gs-faq" style="display:none;">
+    <div class="section">
+      <div class="sec-inner">
+        <div class="s-head reveal"><div class="s-tag">❓ Bonus Section</div><h2 class="s-title">Frequently Asked Questions</h2><p class="s-desc">The most common questions freshers ask — answered by seniors who've been there</p></div>
+        <div class="faq reveal">
+          <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What should I bring on my first day? <span class="faq-chev">▼</span></div><div class="faq-a"><div class="faq-a-inner">Bring your college ID (issued during orientation), original certificates for verification, a notebook and pen, your laptop and charger, any medicines you take regularly, and comfortable clothes for walking around campus.</div></div></div>
+          <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I track my attendance? <span class="faq-chev">▼</span></div><div class="faq-a"><div class="faq-a-inner">Attendance is recorded digitally by faculty on the ERP system after every class. Log in to the Amrita ERP portal to check your percentage anytime. Set a personal target of 85%+ to have a buffer for sick days.</div></div></div>
+          <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can I go outside campus freely? <span class="faq-chev">▼</span></div><div class="faq-a"><div class="faq-a-inner">Day scholars can leave after classes. Hostel students need to follow hostel outpass rules — fill forms through the hostel portal and get warden approval. Weekend permissions are available. Always follow the rules.</div></div></div>
+          <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is it mandatory to stay in the hostel? <span class="faq-chev">▼</span></div><div class="faq-a"><div class="faq-a-inner">Hostel accommodation is typically mandatory for outstation students in Year 1. Day scholars within commutable distance may be exempt. Check with the admissions office. Most students prefer hostel life for the community!</div></div></div>
+          <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What laptop should I bring? <span class="faq-chev">▼</span></div><div class="faq-a"><div class="faq-a-inner">Any laptop with at least 8GB RAM and i5 (or equivalent AMD) is sufficient. 16GB RAM is recommended for ML/AI work. A GPU is a bonus but not mandatory — you can use Google Colab for free GPU access.</div></div></div>
+          <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How does the mess food work? <span class="faq-chev">▼</span></div><div class="faq-a"><div class="faq-a-inner">Mess charges are included in your hostel fee. Swipe your ID card at the mess entrance for each meal. Breakfast (7-8:30AM), Lunch (12-2PM), Snacks (4-6PM), Dinner (7:30-9:30PM). Vegetarian meals always available.</div></div></div>
+          <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I handle homesickness? <span class="faq-chev">▼</span></div><div class="faq-a"><div class="faq-a-inner">Homesickness is completely normal. Best cure: keep busy, join clubs, make friends, call home regularly but not constantly. The first month is hardest — it genuinely gets much better after that. Hostel friends become family.</div></div></div>
+        </div>
+        <div style="text-align:center;margin-top:4rem;" class="reveal">
+          <div class="s-tag" style="justify-content:center;">✦ That's a Wrap!</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.65rem;margin-top:.3rem;color:var(--text);">You're ready for Amrita Amaravati! 🎓</h3>
+          <p style="color:var(--muted);font-size:.87rem;margin-bottom:1.75rem;">Built with ❤️ by Chakravyuha Technical Club for the July 2026 batch</p>
+          <div style="display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="goHome()">← Back to Home</button>
+            <button class="btn-ghost" onclick="switchSection('academic')">Back to Top ↑</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">🧭 Campus Compass</div>
+          <div class="footer-tagline">Your comprehensive guide to navigating life at Amrita Vishwa Vidyapeetham, Amaravati Campus.</div>
+          <div class="footer-contact">📍 Amrita Vishwa Vidyapeetham, Amaravati, AP<br>✉️ <a href="mailto:info@amrita.edu">info@amrita.edu</a></div>
+        </div>
+        <div class="footer-col"><h4>Guide Sections</h4><a onclick="switchSection('academic')">Academics</a><a onclick="switchSection('clubs')">Clubs</a><a onclick="switchSection('campus')">Campus Life</a><a onclick="switchSection('survival')">Survival Kit</a><a onclick="switchSection('resources')">Resources</a><a onclick="switchSection('faq')">FAQ</a></div>
+        <div class="footer-col"><h4>Top Clubs</h4><a onclick="switchSection('clubs')">Chakravyuha</a><a onclick="switchSection('clubs')">Team Bi0s</a><a onclick="switchSection('clubs')">FOSS@Amrita</a><a onclick="switchSection('clubs')">IEEE Branch</a><a onclick="switchSection('clubs')">Robotics Club</a></div>
+        <div class="footer-col"><h4>Resources</h4><a href="https://nptel.ac.in" target="_blank">NPTEL</a><a href="https://leetcode.com" target="_blank">LeetCode</a><a href="https://github.com" target="_blank">GitHub</a><a href="https://coursera.org" target="_blank">Coursera</a><a href="https://kaggle.com" target="_blank">Kaggle</a></div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 Amrita Vishwa Vidyapeetham. All rights reserved.</div>
+        <div class="footer-built">Built by <span>Chakravyuha Technical Club</span> for freshers joining July 2026</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* Cursor */
+const dot=document.getElementById('cursorDot'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.15;ry+=(my-ry)*.15;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button,.flip-card,.club-card,.feat-card,.campus-img').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.transform='translate(-50%,-50%) scale(1.6)';ring.style.borderColor='rgba(26,86,219,.7)';});
+  el.addEventListener('mouseleave',()=>{ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.borderColor='rgba(26,86,219,.4)';});
+});
+
+/* Nav */
+function goHome(){document.getElementById('homePage').classList.add('active');document.getElementById('guidePage').classList.remove('active');window.scrollTo(0,0);}
+function goGuide(sec){document.getElementById('homePage').classList.remove('active');document.getElementById('guidePage').classList.add('active');window.scrollTo(0,0);switchSection(sec);}
+function switchSection(sec){
+  document.querySelectorAll('.guide-section').forEach(s=>s.style.display='none');
+  document.getElementById('gs-'+sec).style.display='block';
+  document.querySelectorAll('.guide-tab').forEach(t=>t.classList.toggle('active',t.dataset.sec===sec));
+  window.scrollTo(0,0);
+  setTimeout(()=>{document.querySelectorAll('#gs-'+sec+' .reveal,#gs-'+sec+' .reveal-l,#gs-'+sec+' .reveal-r').forEach(el=>{el.classList.remove('visible');setTimeout(()=>obs.observe(el),50);});},10);
+  if(sec==='clubs')renderQuiz();
+}
+function scrollToAmma(){document.getElementById('ammaSection').scrollIntoView({behavior:'smooth'});}
+
+/* Reveal */
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});},{threshold:.07});
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el=>obs.observe(el));
+document.querySelectorAll('.stagger').forEach(g=>{[...g.children].forEach((c,i)=>c.style.transitionDelay=(i*.07)+'s');});
+
+/* Accordion */
+function toggleAcc(h){const item=h.parentElement,body=item.querySelector('.acc-body'),isOpen=item.classList.contains('open');document.querySelectorAll('.acc-item').forEach(i=>{i.classList.remove('open');i.querySelector('.acc-body').style.maxHeight='0';});if(!isOpen){item.classList.add('open');body.style.maxHeight=body.scrollHeight+'px';}}
+
+/* FAQ */
+function toggleFaq(q){const item=q.parentElement,a=item.querySelector('.faq-a'),isOpen=item.classList.contains('open');document.querySelectorAll('.faq-item').forEach(i=>{i.classList.remove('open');i.querySelector('.faq-a').style.maxHeight='0';});if(!isOpen){item.classList.add('open');a.style.maxHeight=a.scrollHeight+'px';}}
+
+/* Quiz */
+const questions=[
+  {q:"What's your biggest passion?",opts:[{t:"🤖 AI, coding & tech",c:"relu"},{t:"🔧 Robotics & hardware",c:"robotics"},{t:"🎭 Art, music & culture",c:"prachurya"},{t:"🌍 Helping communities",c:"nityasparsh"}]},
+  {q:"How do you like to spend free time?",opts:[{t:"💻 Building AI projects",c:"chakravyuha"},{t:"⚽ Playing sports",c:"avisruta"},{t:"📸 Photography & visual art",c:"drishya"},{t:"🤝 Community service",c:"nityasparsh"}]},
+  {q:"What events excite you most?",opts:[{t:"🏆 Hackathons & competitions",c:"chakravyuha"},{t:"🎪 Festivals & performances",c:"prachurya"},{t:"🛡️ Safety & awareness drives",c:"raksha"},{t:"🔬 Workshops & tech talks",c:"relu"}]}
+];
+const clubData={"relu":{name:"ReLU Club",desc:"Your passion for AI & ML is a perfect fit for ReLU Club — build real deep learning projects from Year 1!"},"robotics":{name:"Robotics Club",desc:"Build actual robots, compete nationally, and explore automation — the Robotics Club is made for you!"},"prachurya":{name:"Prachurya",desc:"Express your creativity through dance, music, drama, and art in Amrita's premier cultural club!"},"nityasparsh":{name:"Nitya Sparsh",desc:"Your heart is in the right place! Nitya Sparsh lets you live Amma's values through real community service."},"chakravyuha":{name:"Chakravyuha Club",desc:"You belong in Chakravyuha — the premier tech club driving innovation and building the next generation of leaders!"},"avisruta":{name:"Avisruta",desc:"The Avisruta sports club needs your energy! Represent Amrita in tournaments and competitions."},"drishya":{name:"Drishya Club",desc:"Capture the world through your lens — Drishya Club is your space for photography and visual storytelling."},"raksha":{name:"Raksha Club",desc:"Your sense of responsibility makes Raksha Club your home — make campus safer and more aware for everyone."}};
+let qIdx=0,answers=[];
+function renderQuiz(){if(!document.getElementById('quizQuestion'))return;qIdx=0;answers=[];document.getElementById('quizContent').style.display='block';document.getElementById('quizResult').classList.remove('show');showQ();}
+function showQ(){if(qIdx>=questions.length){showResult();return;}const q=questions[qIdx];document.getElementById('quizQuestion').textContent=q.q;document.getElementById('quizOpts').innerHTML=q.opts.map((o,i)=>`<div class="quiz-opt" onclick="selectOpt(${i},'${o.c}')">${o.t}</div>`).join('');document.getElementById('quizBar').style.width=((qIdx/questions.length)*100)+'%';document.getElementById('quizStep').textContent=`${qIdx+1} of ${questions.length}`;}
+function selectOpt(i,club){document.querySelectorAll('.quiz-opt').forEach((o,idx)=>o.classList.toggle('selected',idx===i));answers.push(club);setTimeout(()=>{qIdx++;showQ();},420);}
+function showResult(){const freq={};answers.forEach(a=>freq[a]=(freq[a]||0)+1);const top=Object.keys(freq).sort((a,b)=>freq[b]-freq[a])[0];const club=clubData[top]||clubData["chakravyuha"];document.getElementById('qrClub').textContent=club.name;document.getElementById('qrDesc').textContent=club.desc;document.getElementById('quizContent').style.display='none';document.getElementById('quizResult').classList.add('show');}
+function resetQuiz(){renderQuiz();}
+</script>
+</body>
+</html>
