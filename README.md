@@ -1,0 +1,1 @@
+# amrita-vishwa-vidyapeetham-static-website
